@@ -5,7 +5,7 @@
 #   - 主线版本：push 到 main / master，读取仓库根 VERSION 文件得到项目版本号
 #       * 版本号变化 -> 自动打 tag v<版本>、发布 Release、推送版本化 Docker 镜像
 #       * 版本号未变 -> 只执行构建验证（不发布、不推镜像）
-#   - 稳定版本：打 git tag（vMemcached-1.6.45）触发，从 tag 名解析 memcached 版本，
+#   - 稳定版本：打 git tag（vMemcached-1.6.47）触发，从 tag 名解析 memcached 版本，
 #     发布到同名 tag（固化）
 #   - 手动触发：workflow_dispatch 可指定任意版本 / libevent 模式 / 架构
 #
@@ -31,9 +31,9 @@ on:
   workflow_dispatch:
     inputs:
       memcached-version:
-        description: "memcached 版本号（如 1.6.45 / 1.5.22）"
+        description: "memcached 版本号（如 1.6.47 / 1.5.22）"
         required: false
-        default: "1.6.45"
+        default: "1.6.47"
       libevent:
         description: "libevent 链接方式 auto|static|system（默认 auto，镜像内为静态）"
         required: false
@@ -88,7 +88,7 @@ jobs:
         name: 解析场景与版本
         run: |
           set -e
-          DEFAULT_VERSION="1.6.45"
+          DEFAULT_VERSION="1.6.47"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             V="${{ github.event.inputs.memcached-version }}"; V="${V:-$DEFAULT_VERSION}"
             L="${{ github.event.inputs.libevent }}";        L="${L:-auto}"

@@ -21,7 +21,7 @@ FROM ${BASE_IMAGE}
 # ⚠️ PKG_DIR 必须声明在 FROM **之后**：写在 FROM 之前的 ARG 只在 FROM 行可用，
 #    构建阶段里会是空值，导致 `COPY ${PKG_DIR}/ ...` 退化成 `COPY / ...`
 #    （把整个上下文根目录拷进去，然后在 install 阶段报找不到 memcached）。
-ARG PKG_DIR=memcached-1.6.45-x86_64
+ARG PKG_DIR=memcached-1.6.47-x86_64
 
 LABEL org.opencontainers.image.title="memcached" \
       org.opencontainers.image.description="memcached built in a Docker-simulated CentOS 7 (glibc 2.17) environment" \

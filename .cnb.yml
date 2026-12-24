@@ -71,7 +71,7 @@
 
 # 默认 memcached 版本（主线，当前最新稳定版）
 .vars: &vars
-  MEMCACHED_VERSION: "1.6.45"
+  MEMCACHED_VERSION: "1.6.47"
 
 # 稳定版只认 vMemcached-* 标签。
 # ⚠️ 注意：CNB 的 `if` 字段**只支持 Stage / Job 级别**，写在 Pipeline 级别不生效
@@ -95,7 +95,7 @@
           echo ">>> 场景: 稳定版构建（tag=${REF}，版本=${V}）"
           ;;
         *)
-          V="${MEMCACHED_VERSION:-1.6.45}"
+          V="${MEMCACHED_VERSION:-1.6.47}"
           TAG="latest"
           TITLE="Mainline memcached (latest)"
           MK="true"

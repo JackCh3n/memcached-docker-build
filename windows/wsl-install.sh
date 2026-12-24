@@ -12,8 +12,8 @@
 # Ubuntu/Debian 系的 WSL 发行版都满足。
 #
 # 用法（在 WSL 内执行）：
-#   bash wsl-install.sh --tarball ~/memcached-pkg/memcached-1.6.45-x86_64.tar.gz
-#   bash wsl-install.sh --dir ~/memcached-pkg/memcached-1.6.45-x86_64
+#   bash wsl-install.sh --tarball ~/memcached-pkg/memcached-1.6.47-x86_64.tar.gz
+#   bash wsl-install.sh --dir ~/memcached-pkg/memcached-1.6.47-x86_64
 #   bash wsl-install.sh --auto                    # 联网从 Release 下载本架构产物包
 #   bash wsl-install.sh --tarball <包> --no-start  # 只安装，不起服务
 #   bash wsl-install.sh --tarball <包> --port 16312 # 换探测端口

@@ -9,8 +9,8 @@
 #   ./build.sh native [版本] [libevent模式]                    # 当前主机原生编译（无需 Docker）
 #
 # 示例：
-#   ./build.sh build                          # 默认版本 1.6.45，本机架构
-#   ./build.sh build 1.6.45 aarch64           # 构建 aarch64 的 memcached 1.6.45
+#   ./build.sh build                          # 默认版本 1.6.47，本机架构
+#   ./build.sh build 1.6.47 aarch64           # 构建 aarch64 的 memcached 1.6.47
 #   ./build.sh build 1.5.22 x86_64 system     # 指定使用发行版 libevent
 #
 # libevent 模式说明（memcached 唯一的外部依赖）：
@@ -29,7 +29,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 IMAGE_TAG="memcached-builder:el7"
-DEFAULT_VERSION="1.6.45"
+DEFAULT_VERSION="1.6.47"
 DIST_DIR="${SCRIPT_DIR}/dist"
 mkdir -p "$DIST_DIR"
 

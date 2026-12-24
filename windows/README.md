@@ -8,7 +8,7 @@
 
 ## 1. 为什么没有原生 Windows 版本
 
-这不是本项目的取舍，而是上游根本没有 Windows 支持。核对 memcached **1.6.45** 源码可确认：
+这不是本项目的取舍，而是上游根本没有 Windows 支持。核对 memcached **1.6.47** 源码可确认：
 
 | 证据 | 实际情况 |
 |---|---|
@@ -53,7 +53,7 @@
 
 ```powershell
 # 离线/内网：用本地已下载的产物包
-.\memcached-wsl.bat -Tarball .\memcached-1.6.45-x86_64.tar.gz
+.\memcached-wsl.bat -Tarball .\memcached-1.6.47-x86_64.tar.gz
 
 # 指定 WSL 发行版与验证端口
 .\memcached-wsl.bat -Distro Ubuntu-22.04 -Port 16312
@@ -62,7 +62,7 @@
 .\memcached-wsl.bat -NoStart
 
 # 指定版本（默认取 latest）
-.\memcached-wsl.bat -Version 1.6.45
+.\memcached-wsl.bat -Version 1.6.47
 ```
 
 安装过程中会提示输入 **sudo 密码**（安装要写 `/usr/local/bin`、`/etc/systemd/system`）。
@@ -74,15 +74,15 @@
 ```bash
 # 在 WSL 内执行（注意：把包放在 WSL 原生路径，如 ~，不要直接在 /mnt/c 下执行脚本）
 mkdir -p ~/memcached-pkg && cd ~/memcached-pkg
-cp /mnt/c/Users/<你>/Downloads/memcached-1.6.45-x86_64.tar.gz .
-tar xzf memcached-1.6.45-x86_64.tar.gz
-cd memcached-1.6.45-x86_64
+cp /mnt/c/Users/<你>/Downloads/memcached-1.6.47-x86_64.tar.gz .
+tar xzf memcached-1.6.47-x86_64.tar.gz
+cd memcached-1.6.47-x86_64
 
 sudo ./install.sh              # 一键安装/更新
 ./install.sh --check           # 只看会做什么，不做改动
 
 # 产物包内也带了本目录的辅助脚本，可直接用：
-bash ../windows/wsl-install.sh --tarball ~/memcached-pkg/memcached-1.6.45-x86_64.tar.gz
+bash ../windows/wsl-install.sh --tarball ~/memcached-pkg/memcached-1.6.47-x86_64.tar.gz
 ```
 
 ### 3.2 从 Windows 访问 WSL 里的 memcached
@@ -140,15 +140,15 @@ docker ps --filter name=memcached
 
 ```bat
 rem Windows 10+ 自带 tar
-tar xzf memcached-1.6.45-x86_64.tar.gz
-docker run -d --name memcached -p 11211:11211 -v %CD%\memcached-1.6.45-x86_64:/pkg ubuntu:20.04 /pkg/memcached -m 64 -c 1024 -l 0.0.0.0 -u root
+tar xzf memcached-1.6.47-x86_64.tar.gz
+docker run -d --name memcached -p 11211:11211 -v %CD%\memcached-1.6.47-x86_64:/pkg ubuntu:20.04 /pkg/memcached -m 64 -c 1024 -l 0.0.0.0 -u root
 ```
 
 验证：
 
 ```bat
 docker exec memcached sh -c "printf 'version\r\n' | timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/11211; cat >&3; head -1 <&3'"
-rem 期望：VERSION 1.6.45
+rem 期望：VERSION 1.6.47
 ```
 
 > 基础镜像**不要**用 `alpine`（musl，glibc 产物跑不起来）；用 debian/ubuntu/centos 等 glibc 系。
@@ -169,7 +169,7 @@ rem 期望：VERSION 1.6.45
 卸载：
 
 ```bash
-cd ~/memcached-pkg/memcached-1.6.45-<架构> && sudo ./install.sh --uninstall
+cd ~/memcached-pkg/memcached-1.6.47-<架构> && sudo ./install.sh --uninstall
 ```
 
 ## 6. 相关文件
@@ -209,7 +209,7 @@ cd ~/memcached-pkg/memcached-1.6.45-<架构> && sudo ./install.sh --uninstall
 ## English summary
 
 memcached has **no native Windows build**, and this project does not produce one. Upstream
-1.6.45 ships no Windows build files at all (no `win32/`, no `.sln`/`.vcxproj`, no `CMakeLists.txt`),
+1.6.47 ships no Windows build files at all (no `win32/`, no `.sln`/`.vcxproj`, no `CMakeLists.txt`),
 and the core code depends on POSIX-only interfaces (`fork`/`setsid` in `daemon.c`, `pthread_create`
 in `thread.c`, `sys/socket.h`/`sys/un.h` and `getpwnam` in `memcached.c`). The only two `_WIN32`
 guards in the tree are `getsockopt` cast remnants from the unofficial 1.4.x port.

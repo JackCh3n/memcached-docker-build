@@ -7,13 +7,13 @@
 #
 # 用法示例：
 #   docker run --rm -v /opt/mc-dist:/opt/dist memcached-builder:7.6 \
-#     --memcached-version 1.6.45
+#     --memcached-version 1.6.47
 #
 #   docker run --rm -v /opt/mc-dist:/opt/dist memcached-builder:7.6 \
-#     --memcached-version 1.6.45 --sasl yes --seccomp yes --smoke yes
+#     --memcached-version 1.6.47 --sasl yes --seccomp yes --smoke yes
 #
 # 参数（均可换成同名环境变量，命令行优先级更高）：
-#   --memcached-version  memcached 版本号        (默认 1.6.45)
+#   --memcached-version  memcached 版本号        (默认 1.6.47)
 #   --prefix             安装前缀（产物预期安装位置）(默认 /usr/local)
 #   --output             产物输出目录            (默认 /opt/dist)
 #   --libevent           libevent 链接方式 auto|static|system (默认 auto)
@@ -54,7 +54,7 @@
 # （configure.ac 内 assert OPENSSL_VERSION_NUMBER >= 0x10101000L）。
 # CentOS 7 / EL7 只有 OpenSSL 1.0.2k，因此**容器内无法构建 TLS 版本**。
 # 需要 TLS 时请在目标机原生编译（麒麟 V10 SP3 / UOS / EL8+ 自带 OpenSSL 1.1.1）：
-#     ./build-native.sh 1.6.45 static yes
+#     ./build-native.sh 1.6.47 static yes
 # 本脚本在容器内遇到 --tls yes 且 OpenSSL < 1.1.0 时会**立即报错退出**，
 # 而不是产出一个「编得过但跑不起来」的二进制。
 #
@@ -69,7 +69,7 @@
 # =============================================================
 set -euo pipefail
 
-MEMCACHED_VERSION="${MEMCACHED_VERSION:-1.6.45}"
+MEMCACHED_VERSION="${MEMCACHED_VERSION:-1.6.47}"
 PREFIX="${MEMCACHED_PREFIX:-/usr/local}"
 OUTPUT="${OUTPUT_DIR:-/opt/dist}"
 LIBEVENT_MODE="${MEMCACHED_LIBEVENT:-auto}"

@@ -28,7 +28,7 @@
 
 | 触发方式 | 场景 | 构建内容 | Release |
 |---|---|---|---|
-| push 到 `main` / `master` | **主线版本** | 默认版本 1.6.45（x86_64 + aarch64） | `latest`（每次推送覆盖更新） |
+| push 到 `main` / `master` | **主线版本** | 默认版本 1.6.47（x86_64 + aarch64） | `latest`（每次推送覆盖更新） |
 | git tag `vMemcached-x.y.z` | **稳定版** | 仅该版本（x86_64 + aarch64） | tag 同名 Release（固化） |
 | GitHub 手动触发 | 任意版本 / libevent 模式 / 架构 | 按输入构建 | `vMemcached-{版本}` |
 
@@ -77,8 +77,8 @@
 
 | memcached 版本 | x86_64 | aarch64 | 说明 |
 |---|---|---|---|
-| **1.6.45** | **✅ 默认** | **✅ 默认** | **当前最新稳定版**（2026-07-10） |
-| 1.6.40 ~ 1.6.44 | ✅ | ✅ | 1.6 线近期版本 |
+| **1.6.47** | **✅ 默认** | **✅ 默认** | **当前最新稳定版**（2026-12-12） |
+| 1.6.40 ~ 1.6.46 | ✅ | ✅ | 1.6 线近期版本（1.6.46 为安全修复版，2026-11-28） |
 | 1.6.36 ~ 1.6.39 | ✅ | ✅ | 1.6 线 |
 | 1.6.17 / 1.6.21 / 1.6.24 | ✅ | ✅ | 1.6 线（大量生产在用的版本） |
 | 1.6.9 / 1.6.6 | ✅ | ✅ | 1.6 早期版本 |
@@ -95,7 +95,7 @@
 | seccomp 限制 | 1.5.16 | `--seccomp yes`（另需 libseccomp-devel） |
 | SASL 认证 | 1.4.x 起长期支持 | `--sasl yes`（另需 cyrus-sasl-devel） |
 
-构建任意版本：手动触发 CI，或本地 `./build.sh build 1.6.45`。
+构建任意版本：手动触发 CI，或本地 `./build.sh build 1.6.47`。
 
 ### memcached 许可说明
 
@@ -173,14 +173,14 @@ memcached 为 **BSD-3-Clause**（OSI 认可的开源许可），源码包内许�
 # 1b. 仅构建 aarch64 镜像（x86_64 主机需先注册 QEMU，脚本会自动处理）
 ./build.sh image aarch64
 
-# 2a. 构建默认版本（1.6.45）本机架构产物
+# 2a. 构建默认版本（1.6.47）本机架构产物
 ./build.sh build
 
 # 2b. 指定版本 + 架构 + libevent 模式
-./build.sh build 1.6.45 aarch64 auto
+./build.sh build 1.6.47 aarch64 auto
 
 # 2c. 一次构建 x86_64 + aarch64 两套
-./build.sh all 1.6.45
+./build.sh all 1.6.47
 
 # 产物输出到 ./dist/memcached-<版本>-<架构>/
 ```
@@ -191,13 +191,13 @@ memcached 为 **BSD-3-Clause**（OSI 认可的开源许可），源码包内许�
 docker build -t memcached-builder:el7 .
 
 docker run --rm -v "$PWD/dist:/opt/dist" memcached-builder:el7 \
-  --memcached-version 1.6.45 --libevent auto --smoke yes --output /opt/dist
+  --memcached-version 1.6.47 --libevent auto --smoke yes --output /opt/dist
 
 # aarch64（需 QEMU 已注册：docker run --privileged --rm tonistiigi/binfmt --install arm64）
 docker buildx build --platform linux/arm64 \
   --build-arg BASE_IMAGE=arm64v8/centos:7 -t memcached-builder:el7-arm --load .
 docker run --rm --platform linux/arm64 -v "$PWD/dist:/opt/dist" memcached-builder:el7-arm \
-  --memcached-version 1.6.45 --output /opt/dist
+  --memcached-version 1.6.47 --output /opt/dist
 ```
 
 ### 方式三：目标机原生编译（麒麟 / 信创推荐，TLS 必选此路）
@@ -211,7 +211,7 @@ docker run --rm --platform linux/arm64 -v "$PWD/dist:/opt/dist" memcached-builde
 ./build-native.sh
 
 # 指定版本 / libevent 模式 / 开启 TLS
-./build-native.sh 1.6.45 system yes
+./build-native.sh 1.6.47 system yes
 
 # 需要脚本代为安装依赖（yum/dnf/apt）
 ./build-native.sh --install-deps
@@ -224,7 +224,7 @@ docker run --rm --platform linux/arm64 -v "$PWD/dist:/opt/dist" memcached-builde
 
 | 命令行参数 | 环境变量 | 默认值 | 说明 |
 |---|---|---|---|
-| `--memcached-version` | `MEMCACHED_VERSION` | `1.6.45` | memcached 版本号 |
+| `--memcached-version` | `MEMCACHED_VERSION` | `1.6.47` | memcached 版本号 |
 | `--prefix` | `MEMCACHED_PREFIX` | `/usr/local` | 产物预期安装前缀（memcached 无可执行文件内的编译期路径，产物可重定位） |
 | `--output` | `OUTPUT_DIR` | `/opt/dist` | 产物输出目录 |
 | `--libevent` | `MEMCACHED_LIBEVENT` | `auto` | `auto` \| `static` \| `system` |
@@ -290,7 +290,7 @@ memcached 则以 `--with-libevent=/opt/libevent` 配置，链接时 `-levent` �
 验证方式（`BUILD-INFO.txt` 也会自动记录）：
 
 ```bash
-ldd dist/memcached-1.6.45-aarch64/memcached | grep -i libevent   # 期望：无输出
+ldd dist/memcached-1.6.47-aarch64/memcached | grep -i libevent   # 期望：无输出
 ```
 
 `--libevent system` 是应急退路（例如内网拿不到 libevent 源码），此时产物运行需要目标机有
@@ -309,7 +309,7 @@ assert(OPENSSL_VERSION_NUMBER >= 0x10101000L);   /* OpenSSL >= 1.1.0 */
 | 场景 | 结论 |
 |---|---|
 | 容器 / CI 构建 `--tls yes` | ❌ 不可能。脚本会**立即报错退出**并给出指引（绝不产出一个「编得过但跑不起来」的二进制） |
-| 目标机原生编译（麒麟 V10 SP3 / UOS / EL8+ 自带 OpenSSL 1.1.1） | ✅ `./build-native.sh 1.6.45 system yes` |
+| 目标机原生编译（麒麟 V10 SP3 / UOS / EL8+ 自带 OpenSSL 1.1.1） | ✅ `./build-native.sh 1.6.47 system yes` |
 
 这与 redis-docker-build 的结论一致（那里是 `libssl.so.10` 与 `libssl.so.1.1` 不匹配），
 处理思路也一致：**TLS 请原生编译**，而不是把容器里的 OpenSSL 依赖带到目标机。
@@ -348,16 +348,16 @@ devtoolset-10 自带的 binutils 支持该汇编指令；若你改用更老的 b
 
 | 触发方式 | 场景 | 构建内容 | Release |
 |---|---|---|---|
-| push 到 `main` / `master` | **主线版本** | 默认版本 1.6.45（x86_64 + aarch64） | `latest`（每次推送覆盖更新） |
+| push 到 `main` / `master` | **主线版本** | 默认版本 1.6.47（x86_64 + aarch64） | `latest`（每次推送覆盖更新） |
 | git tag `vMemcached-x.y.z` | **稳定版** | 仅该版本（x86_64 + aarch64） | tag 同名 Release（固化） |
 | GitHub 手动触发 | 任意版本 / libevent / 架构 | 按输入构建 | `vMemcached-{版本}` |
 
 ```bash
-# 发布稳定版 memcached 1.6.45
-git tag vMemcached-1.6.45 && git push --tags
+# 发布稳定版 memcached 1.6.47
+git tag vMemcached-1.6.47 && git push --tags
 
 # 更新稳定版（同版本重打 tag）
-git tag -f vMemcached-1.6.45 && git push --force --tags
+git tag -f vMemcached-1.6.47 && git push --force --tags
 ```
 
 ## 一键安装 / 更新（推荐）
@@ -367,8 +367,8 @@ git tag -f vMemcached-1.6.45 && git push --force --tags
 
 ```bash
 # 1) 解压产物包（在目标机执行）
-tar xzf memcached-1.6.45-aarch64.tar.gz
-cd memcached-1.6.45-aarch64
+tar xzf memcached-1.6.47-aarch64.tar.gz
+cd memcached-1.6.47-aarch64
 
 # 2) 一键安装 / 更新
 sudo ./install.sh
@@ -404,12 +404,12 @@ sudo ./install.sh
 `--port <冒烟端口>`、`--force`、`--check`、`--no-systemd`、`--no-config`、`--uninstall`
 （完整说明见 `./install.sh --help`）。
 
-> 未解压时也可直接安装：`sudo ./install.sh --from memcached-1.6.45-aarch64.tar.gz`
+> 未解压时也可直接安装：`sudo ./install.sh --from memcached-1.6.47-aarch64.tar.gz`
 
 ## Windows 环境（重要）
 
 **memcached 没有原生 Windows 版本，本项目也不提供 Windows 二进制。** 这是上游的限制，不是本项目的取舍——
-核对 1.6.45 源码可确认：仓库内**没有任何 Windows 构建文件**（无 `win32/`、无 `.sln`/`.vcxproj`、无
+核对 1.6.47 源码可确认：仓库内**没有任何 Windows 构建文件**（无 `win32/`、无 `.sln`/`.vcxproj`、无
 `CMakeLists.txt`，根目录 121 个条目里一个都没有），核心代码依赖 POSIX 专属接口：
 
 | 位置 | 依赖的 POSIX 接口 |
@@ -457,12 +457,12 @@ sudo cp -a /usr/local/bin/memcached /usr/local/bin/memcached.bak.$(date +%Y%m%d)
 sudo systemctl stop memcached
 
 # 3. 替换二进制
-sudo cp dist/memcached-1.6.45-x86_64/memcached /usr/local/bin/memcached
+sudo cp dist/memcached-1.6.47-x86_64/memcached /usr/local/bin/memcached
 
 # 4. 启动并验证
 sudo systemctl start memcached
 echo -e 'version\r' | timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/11211; cat >&3; head -1 <&3'
-# 期望输出：VERSION 1.6.45
+# 期望输出：VERSION 1.6.47
 ```
 
 缓存冷启动期间，后端存储（DB）会承受一段时间的穿透压力，建议：
@@ -586,6 +586,7 @@ CI 中还会额外校验 tar 包完整性并输出产物清单。
 > **1.1.0 起默认已升级到 `2.1.13-stable`**（含上游多项安全修复；已核对 memcached 并不使用
 > 受影响的 evhttp/evdns/evtag/evrpc 模块，故这些 CVE 在本产物中不可达，升级主要是为了
 > 让静态分发的 libevent 不被漏扫描报），并已由 CI 重新构建验证。
+> 上表验证时默认 memcached 为 `1.6.45`；**1.2.0 起默认升级到 `1.6.47`**（含 1.6.46 的安全修复）。
 
 ### 构建环境备注（QEMU 跨架构）
 
@@ -602,6 +603,7 @@ Dockerfile 的 `URLS` 循环会把 `LIBEVENT_URL` 放在第一个尝试，命中
 | 1.0.1 | 2026-10-31 | 文档：新增「真机验证记录」——x86_64 与 aarch64（麒麟 V10 / 64KB 页）全流程实测通过；补充 QEMU 跨架构构建的本地源用法 |
 | 1.1.0 | 2026-11-02 | **libevent 2.1.12 → 2.1.13-stable**（上游安全修复；已核对受影响模块 memcached 未使用，并移除 2.1.13 已删除的 `--disable-benchmark`）；新增 `VERSION` 文件作为项目版本唯一来源，CI 读它判断版本变化：变化则自动打 tag `v<版本>`、发 Release、推多架构 Docker 镜像，否则只验证；Windows 入口由 PowerShell 改为 `.bat`（GBK 编码，规避 cmd 936 乱码）并新增杀进程脚本；新增运行时镜像 `docker/Dockerfile` |
 | 1.1.1 | 2026-11-10 | 修复 CNB/GitHub 网页端 Windows `.bat` 显示乱码：改用 git `working-tree-encoding=GBK`（仓库存 UTF-8、检出转 GBK），cmd 与网页端同时正常；文档记录已实测否掉的 UTF-8+BOM 与 `chcp 65001` 两条弯路 |
+| 1.2.0 | 2026-12-24 | **memcached 1.6.45 → 1.6.47**（1.6.46 为安全修复版，1.6.47 为大型修复版并含若干安全报告；均已核对构建兼容：configure 选项不变、proxy 仍默认关闭、不依赖 libevent 的 http/dns 模块） |
 
 ## 版本号与自动化发布
 
@@ -684,8 +686,8 @@ Runtime dependencies of the default artifact: glibc only (libc/libpthread/libm/l
 
 | memcached version | x86_64 | aarch64 | Note |
 |---|---|---|---|
-| **1.6.45** | **✅ default** | **✅ default** | Latest stable (2026-07-10) |
-| 1.6.36 – 1.6.44 | ✅ | ✅ | 1.6 line |
+| **1.6.47** | **✅ default** | **✅ default** | Latest stable (2026-12-12) |
+| 1.6.36 – 1.6.46 | ✅ | ✅ | 1.6 line (1.6.46 is a security-fix release, 2026-11-28) |
 | 1.6.6 – 1.6.24 | ✅ | ✅ | Widely deployed 1.6 releases |
 | **1.5.22** | ✅ | ✅ | **Last of the 1.5 line** |
 | 1.4.x (e.g. CentOS 7's 1.4.15) | ⚠️ unverified | ⚠️ unverified | Long EOL upstream; no extstore/seccomp/TLS |
@@ -729,8 +731,8 @@ Each tarball is self-contained (`install.sh` + `memcached.service` + `memcached.
 `memcached-tool` + man page + licenses inside):
 
 ```bash
-tar xzf memcached-1.6.45-aarch64.tar.gz
-cd memcached-1.6.45-aarch64
+tar xzf memcached-1.6.47-aarch64.tar.gz
+cd memcached-1.6.47-aarch64
 sudo ./install.sh          # install, or in-place update (auto version compare)
 ./install.sh --check       # dry run: show what would happen
 ```
@@ -740,9 +742,9 @@ sudo ./install.sh          # install, or in-place update (auto version compare)
 ```bash
 ./build.sh image                  # build builder image for host arch
 ./build.sh image aarch64          # build aarch64 builder image (auto-registers QEMU)
-./build.sh build                  # build default version (1.6.45)
-./build.sh build 1.6.45 aarch64   # version + arch
-./build.sh all 1.6.45             # both arches
+./build.sh build                  # build default version (1.6.47)
+./build.sh build 1.6.47 aarch64   # version + arch
+./build.sh all 1.6.47             # both arches
 ```
 
 Raw `docker` equivalent:
@@ -750,14 +752,14 @@ Raw `docker` equivalent:
 ```bash
 docker build -t memcached-builder:el7 .
 docker run --rm -v "$PWD/dist:/opt/dist" memcached-builder:el7 \
-  --memcached-version 1.6.45 --libevent auto --smoke yes --output /opt/dist
+  --memcached-version 1.6.47 --libevent auto --smoke yes --output /opt/dist
 ```
 
 ### Option 4: Native build on the target host (Kylin / offline / TLS)
 
 ```bash
 ./build-native.sh                       # auto-detects OS / glibc / gcc / openssl / page size
-./build-native.sh 1.6.45 system yes     # version / libevent mode / TLS
+./build-native.sh 1.6.47 system yes     # version / libevent mode / TLS
 ./build-native.sh --install-deps        # let it install build deps via yum/dnf/apt
 ```
 
@@ -765,7 +767,7 @@ Native builds are the only way to get a TLS-enabled memcached, because EL7's Ope
 
 ## Windows
 
-memcached has **no native Windows build**, and this project does not produce one — upstream 1.6.45
+memcached has **no native Windows build**, and this project does not produce one — upstream 1.6.47
 ships no Windows build files at all (no `win32/`, no `.sln`/`.vcxproj`, no `CMakeLists.txt`), and the
 core relies on POSIX-only interfaces (`fork`/`setsid` in `daemon.c`, `pthread_create` in `thread.c`,
 `sys/socket.h`/`sys/un.h`/`getpwnam` in `memcached.c`). The only two `_WIN32` guards in the tree are
@@ -789,7 +791,7 @@ inside every release tarball.
 
 | Flag | Env var | Default | Description |
 |---|---|---|---|
-| `--memcached-version` | `MEMCACHED_VERSION` | `1.6.45` | memcached version |
+| `--memcached-version` | `MEMCACHED_VERSION` | `1.6.47` | memcached version |
 | `--prefix` | `MEMCACHED_PREFIX` | `/usr/local` | Intended install prefix (memcached has no compiled-in paths, so the artifact is relocatable) |
 | `--output` | `OUTPUT_DIR` | `/opt/dist` | Artifact output dir |
 | `--libevent` | `MEMCACHED_LIBEVENT` | `auto` | `auto` \| `static` \| `system` |
@@ -821,7 +823,7 @@ The image builds libevent from source with `--disable-shared --enable-static --w
 `--with-pic` is mandatory because EL7's toolchain produces PIE executables by default. Verify with:
 
 ```bash
-ldd dist/memcached-1.6.45-aarch64/memcached | grep -i libevent   # expect: no output
+ldd dist/memcached-1.6.47-aarch64/memcached | grep -i libevent   # expect: no output
 ```
 
 ## TLS
@@ -829,7 +831,7 @@ ldd dist/memcached-1.6.45-aarch64/memcached | grep -i libevent   # expect: no ou
 memcached's configure hard-asserts OpenSSL ≥ 1.1.0, and EL7 only has 1.0.2k, so container/CI builds
 cannot enable TLS — `build-memcached.sh` refuses `--tls yes` with an explanatory error rather than
 producing a build that compiles but won't run. Build TLS natively on Kylin V10 SP3 / UOS / EL8+
-(OpenSSL 1.1.1) with `./build-native.sh 1.6.45 system yes`.
+(OpenSSL 1.1.1) with `./build-native.sh 1.6.47 system yes`.
 
 Note that memcached has **no authentication by default** (SASL is optional at compile time), so
 restrict network access with a firewall whenever it listens beyond loopback.
@@ -905,6 +907,7 @@ The Dockerfile's `URLS` loop tries `LIBEVENT_URL` first, so no external network 
 | 1.0.1 | 2026-10-31 | Docs: real-machine validation record — full flow verified on x86_64 and aarch64 (Kylin V10 / 64KB pages); QEMU local-mirror usage |
 | 1.1.0 | 2026-11-02 | **libevent 2.1.12 → 2.1.13-stable** (upstream security fixes; verified memcached does not use the affected modules, and dropped `--disable-benchmark` which 2.1.13 removed); added a `VERSION` file as the single source of the project version — CI reads it and, when it changed, tags `v<version>`, publishes the Release and pushes multi-arch Docker images (otherwise verify only); Windows entry point moved from PowerShell to `.bat` (GBK-encoded to avoid cmd 936 mojibake) plus a kill script; added the runtime image `docker/Dockerfile` |
 | 1.1.1 | 2026-11-10 | Fix mojibake for the Windows `.bat` files on CNB/GitHub web: switched to git `working-tree-encoding=GBK` (UTF-8 in the repo, GBK on checkout) so cmd and the web view are both correct; documented the two rejected approaches (UTF-8+BOM, `chcp 65001`) |
+| 1.2.0 | 2026-12-24 | **memcached 1.6.45 → 1.6.47** (1.6.46 is a security-fix release; 1.6.47 is a large fix release with several security reports; build compatibility verified: same configure flags, proxy still off by default, no libevent http/dns modules used) |
 
 ## Versioning & automated publishing
 

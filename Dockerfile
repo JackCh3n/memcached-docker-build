@@ -147,7 +147,7 @@ ENV PATH=${DEVTOOLSET_ROOT}/usr/bin:$PATH \
 # 版本选择（2.1.13-stable，2026-07-01）：
 #   2.1.12-stable 是 2020 年的版本，2.1.13 带了多项安全修复（evhttp 头走私、
 #   evtag/evrpc 越界读与整数溢出、evdns 越界写、evbuffer_add_reference 悬空指针）。
-#   已核对：memcached 1.6.45 并不使用 evhttp/evdns/evtag/evrpc，也不调用
+#   已核对：memcached 1.6.47 并不使用 evhttp/evdns/evtag/evrpc，也不调用
 #   evbuffer_add_reference，因此这些 CVE 在本产物里**不可达**；升级的主要收益是
 #   让静态分发的 libevent 不被漏洞扫描/SBOM 误报，并跟上上游维护。
 #   ⚠️ 2.1.13 起 `--disable-benchmark` 已被上游移除（autoconf 对未知选项只警告、

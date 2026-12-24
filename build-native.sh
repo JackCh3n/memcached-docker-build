@@ -11,8 +11,8 @@
 #
 # 用法：
 #   ./build-native.sh                       # 默认版本，自动探测环境
-#   ./build-native.sh 1.6.45                # 指定版本
-#   ./build-native.sh 1.6.45 auto yes       # 版本 / libevent 模式 / 是否带 TLS
+#   ./build-native.sh 1.6.47                # 指定版本
+#   ./build-native.sh 1.6.47 auto yes       # 版本 / libevent 模式 / 是否带 TLS
 #   ./build-native.sh --install-deps        # 先尝试安装编译依赖（yum/dnf/apt）
 #
 # 参数： [版本] [libevent=auto|static|system] [tls=yes|no]
@@ -26,7 +26,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-MEMCACHED_VERSION="1.6.45"
+MEMCACHED_VERSION="1.6.47"
 LIBEVENT_ARG="system"
 TLS_ARG="no"
 INSTALL_DEPS=no

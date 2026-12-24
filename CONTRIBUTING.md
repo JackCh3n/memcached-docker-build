@@ -19,7 +19,7 @@ Thanks for taking the time to contribute! 🎉
 4. **Test the build locally** if you have Docker:
    ```bash
    ./build.sh image
-   ./build.sh build 1.6.45
+   ./build.sh build 1.6.47
    ```
 5. **Commit** with a clear message and open a **Pull Request**.
 
@@ -31,7 +31,7 @@ branch** and supports the whole 1.5.x / 1.6.x range via the version parameter.
 
 | Trigger | Builds | Release |
 |---|---|---|
-| push to `main` / `master` | default version (`1.6.45`), both arches | `latest` (rolling) |
+| push to `main` / `master` | default version (`1.6.47`), both arches | `latest` (rolling) |
 | tag `vMemcached-x.y.z` | that version only | tag-named release (frozen) |
 | manual dispatch | any version / libevent mode / arch | `vMemcached-{version}` |
 
@@ -81,7 +81,7 @@ Therefore the Dockerfile builds libevent from source into `/opt/libevent` with
 2020; 2.1.13 carries several upstream security fixes (evhttp smuggling, evtag/evrpc OOB read and
 integer overflow, evdns OOB write, `evbuffer_add_reference` dangling pointer).
 
-**Those CVEs are not reachable from our binary** — verified by code search: memcached 1.6.45
+**Those CVEs are not reachable from our binary** — verified by code search: memcached 1.6.47
 references none of `evhttp`/`evdns`/`evtag`/`evrpc` and never calls `evbuffer_add_reference`.
 The bump is about not shipping a statically-linked library with known CVEs (scanners/SBOM flag it)
 and staying current, not about an exploitable path.

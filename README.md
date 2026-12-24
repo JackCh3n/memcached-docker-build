@@ -603,6 +603,8 @@ Dockerfile 的 `URLS` 循环会把 `LIBEVENT_URL` 放在第一个尝试，命中
 | 1.0.1 | 2026-10-31 | 文档：新增「真机验证记录」——x86_64 与 aarch64（麒麟 V10 / 64KB 页）全流程实测通过；补充 QEMU 跨架构构建的本地源用法 |
 | 1.1.0 | 2026-11-02 | **libevent 2.1.12 → 2.1.13-stable**（上游安全修复；已核对受影响模块 memcached 未使用，并移除 2.1.13 已删除的 `--disable-benchmark`）；新增 `VERSION` 文件作为项目版本唯一来源，CI 读它判断版本变化：变化则自动打 tag `v<版本>`、发 Release、推多架构 Docker 镜像，否则只验证；Windows 入口由 PowerShell 改为 `.bat`（GBK 编码，规避 cmd 936 乱码）并新增杀进程脚本；新增运行时镜像 `docker/Dockerfile` |
 | 1.1.1 | 2026-11-10 | 修复 CNB/GitHub 网页端 Windows `.bat` 显示乱码：改用 git `working-tree-encoding=GBK`（仓库存 UTF-8、检出转 GBK），cmd 与网页端同时正常；文档记录已实测否掉的 UTF-8+BOM 与 `chcp 65001` 两条弯路 |
+| 1.2.1 | 2026-12-24 | 修复滚动 Release `latest` 累积历史附件：GitHub 侧改用 REST API 删除非本次产物（原 `gh -q` 删除循环未生效），CNB 侧新增 `cleanup-stale-attachments` 阶段；顺带修复 CNB 稳定 tag 构建被版本门禁误拦、不发布 Release 的问题 |
+| 1.2.1 | 2026-12-24 | Fix rolling Release `latest` accumulating old assets: GitHub now deletes non-current assets via the REST API (the previous `gh -q` loop silently did not work), CNB gains a `cleanup-stale-attachments` stage; also fixed CNB stable tag builds being wrongly skipped by the version gate |
 | 1.2.0 | 2026-12-24 | **memcached 1.6.45 → 1.6.47**（1.6.46 为安全修复版，1.6.47 为大型修复版并含若干安全报告；均已核对构建兼容：configure 选项不变、proxy 仍默认关闭、不依赖 libevent 的 http/dns 模块） |
 
 ## 版本号与自动化发布

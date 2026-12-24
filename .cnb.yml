@@ -122,11 +122,14 @@
       [ -n "$V" ] || { echo "!!! VERSION 文件为空或缺失"; exit 1; }
       echo ">>> 项目版本: ${V}"
       CHANGED="no"
+      STABLE_TAG="no"
       REF="${CNB_BRANCH:-${CI_COMMIT_TAG:-}}"
       case "$REF" in
         vMemcached-*)
-          # 稳定版 tag 构建：直接按该 tag 发布，不参与版本变化判定
-          echo ">>> 稳定版构建，跳过版本变化判定"
+          # 稳定版 tag 构建：直接按该 tag 发布 Release，不参与版本变化判定，也不推
+          # 版本化镜像（镜像 tag 用的是项目版本号，不能被 tag 构建覆盖）。
+          echo ">>> 稳定版 tag 构建：按 tag 发布 Release"
+          STABLE_TAG="yes"
           ;;
         *)
           API="https://api.cnb.cool/${CNB_REPO_SLUG}/-/releases"
@@ -142,9 +145,11 @@
       esac
       echo "##[set-output VERSION=${V}]"
       echo "##[set-output CHANGED=${CHANGED}]"
+      echo "##[set-output STABLE=${STABLE_TAG}]"
     exports:
       VERSION: PROJECT_VERSION
       CHANGED: VERSION_CHANGED
+      STABLE: STABLE_TAG_BUILD
 
   # 编译（架构由流水线的 BASE_IMAGE 决定）
   - name: build-memcached
@@ -201,11 +206,11 @@
         "${RELEASE_TITLE}" "${RELEASE_VERSION}" "${RELEASE_VERSION}" "${RELEASE_VERSION}" > RELEASE_NOTES.md
       cat RELEASE_NOTES.md
 
-  # 幂等 + 并发安全地确保 Release 存在（版本未变化时直接跳过）
+  # 幂等 + 并发安全地确保 Release 存在（版本未变化且非稳定 tag 构建时直接跳过）
   - name: ensure-release
     script: |
       set -e
-      if [ "${VERSION_CHANGED:-no}" != "yes" ]; then
+      if [ "${VERSION_CHANGED:-no}" != "yes" ] && [ "${STABLE_TAG_BUILD:-no}" != "yes" ]; then
         echo ">>> 版本未变化，跳过 Release 发布（本次仅构建验证）"
         exit 0
       fi
@@ -273,6 +278,48 @@
       echo ">>> Release ${TAG} 就绪"
 
   # 上传本架构产物（glob 只匹配本 workspace 的 dist，两架构互不覆盖）
+  # 删除 Release 中「不属于本次版本」的历史附件，避免 latest 等滚动 Release
+  # 累积旧版本产物（1.2.0 发布时 latest 里就残留了 1.6.45 的两个包）。
+  # CNB API：GET  /{slug}/-/releases/{id}           取 assets 列表
+  #          DELETE /{slug}/-/releases/{id}/assets/{asset_id}   删除单个附件
+  # 删除需要 repo-release:rw 权限（CNB_TOKEN 具备；已实测该路径返回 403 而非 404）。
+  - name: cleanup-stale-attachments
+    script: |
+      set -e
+      if [ "${VERSION_CHANGED:-no}" != "yes" ] && [ "${STABLE_TAG_BUILD:-no}" != "yes" ]; then
+        echo ">>> 未发布，跳过旧附件清理"
+        exit 0
+      fi
+      TAG="${RELEASE_TAG:?缺少 RELEASE_TAG}"
+      API="https://api.cnb.cool/${CNB_REPO_SLUG}/-/releases"
+      H_AUTH="Authorization: Bearer ${CNB_TOKEN}"
+      H_ACC="Accept: application/vnd.cnb.api+json"
+      RID="$(curl -s -m 30 -H "$H_AUTH" -H "$H_ACC" "${API}" | tr -d ' \t\n' \
+             | grep -oE "\"id\":\"[0-9]+\",\"tag_name\":\"${TAG}\"" | head -n 1 | grep -oE '[0-9]+' || true)"
+      if [ -z "$RID" ]; then
+        echo ">>> 未找到 Release ${TAG}，跳过旧附件清理"
+        exit 0
+      fi
+      PY="$(command -v python || command -v python3 || true)"
+      if [ -z "$PY" ]; then
+        echo ">>> 未找到 python，跳过旧附件清理"
+        exit 0
+      fi
+      IDS="$(curl -s -m 30 -H "$H_AUTH" -H "$H_ACC" "${API}/${RID}" | "$PY" -c '
+      import json, sys
+      ver = sys.argv[1]
+      d = json.load(sys.stdin)
+      keep = set(["memcached-%s-x86_64.tar.gz" % ver, "memcached-%s-aarch64.tar.gz" % ver])
+      for a in (d.get("assets") or []):
+          if a.get("name") not in keep and a.get("id"):
+              print(a.get("id"))
+      ' "${RELEASE_VERSION}")"
+      for id in $IDS; do
+        [ -n "$id" ] || continue
+        code="$(curl -s -o /dev/null -w "%{http_code}" -m 30 -X DELETE -H "$H_AUTH" -H "$H_ACC" "${API}/${RID}/assets/${id}")"
+        echo ">>> 删除旧附件 id=${id} -> HTTP ${code}"
+      done
+
   - name: upload-attachments
     image: cnbcool/attachments:latest
     settings:

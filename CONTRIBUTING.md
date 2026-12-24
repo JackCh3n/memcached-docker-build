@@ -211,6 +211,22 @@ Both platforms also publish a **runtime** image (not the EL7 builder image):
 - Image publishing is gated on `VERSION_CHANGED`, same as the Release. If you add a stage that
   publishes, give it the same guard so a no-bump push stays verify-only.
 
+### Rolling Release hygiene
+
+`latest` must contain **only the current version's two tarballs**. Both platforms delete stale
+attachments before uploading:
+
+- GitHub: `delete_stale_assets` in `build.yml` calls the REST API directly (list release assets →
+  delete any name not in `$FILES`). The previous `gh release view --json assets -q ...` loop
+  silently deleted nothing — assets from 1.6.45 lingered in `latest` after the 1.6.47 release —
+  so don't go back to `gh -q` for this; the REST version prints each deleted id.
+- CNB: the `cleanup-stale-attachments` stage calls
+  `DELETE /{slug}/-/releases/{release_id}/assets/{asset_id}` (requires `repo-release:rw`, which
+  `CNB_TOKEN` has) for every attachment whose name is not `memcached-<version>-{x86_64,aarch64}.tar.gz`.
+  `cnbcool/attachments` only uploads, it never prunes.
+- `STABLE_TAG_BUILD` (`vMemcached-*` tag builds) must publish the Release but **must not** push
+  versioned images — image tags use the project version, which a tag build must not overwrite.
+
 ## Architecture notes
 
 - `Dockerfile` serves **both** architectures via `--build-arg BASE_IMAGE`:

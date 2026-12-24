@@ -451,15 +451,39 @@ jobs:
           > memcached 为 **BSD-3-Clause**，libevent 亦为 **BSD-3-Clause**。
           EOF
 
+          # 删除 Release 中「不属于本次产物」的旧附件，避免 latest 等滚动 Release
+          # 累积历史版本的包。
+          # 说明：原先用 `gh release view --json assets -q ...` 取 id 再 DELETE，
+          # 实测删除循环未生效（1.2.0 发布后 latest 里仍残留 1.6.45 的两个包），
+          # 且 stderr 被 `|| true` 吞掉无法诊断。这里改为直接调 REST API + python3
+          # 解析，逻辑确定、每删一个都打印 id，可验证。
+          delete_stale_assets() {
+            local tag="$1" rid ids
+            rid="$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+                   "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" \
+                   | python3 -c 'import json,sys; print(json.load(sys.stdin).get("id",""))' 2>/dev/null || true)"
+            [ -n "$rid" ] || return 0
+            ids="$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+                   "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/${rid}/assets?per_page=100" \
+                   | python3 -c '
+          import json,sys
+          keep=set(sys.argv[1].split())
+          for a in json.load(sys.stdin):
+              if a.get("name") not in keep:
+                  print(a["id"])
+          ' "$FILES")"
+            for id in $ids; do
+              curl -s -X DELETE -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/assets/${id}" >/dev/null \
+                && echo ">>> 已删除旧附件 id=${id}"
+            done
+          }
+
           publish() {
             local tag="$1"
             if gh release view "$tag" --json id -q .id >/dev/null 2>&1; then
               echo ">>> Release $tag 已存在，更新附件"
-              gh release view "$tag" --json assets -q '.assets[]?.name' | while read -r f; do
-                [ -z "$f" ] && continue
-                aid=$(gh release view "$tag" --json assets -q ".assets[] | select(.name==\"$f\") | .id")
-                gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${aid}" >/dev/null 2>&1 || true
-              done
+              delete_stale_assets "$tag"
               for f in $FILES; do gh release upload "$tag" "$f" --clobber; done
               gh release edit "$tag" --title "$TITLE" --notes-file notes.md --draft=false
             else
